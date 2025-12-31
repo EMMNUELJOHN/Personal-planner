@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign In | Planner</title>
+
+<style>
+:root{
+  --bg:#f8fafc;
+  --card:#ffffff;
+  --text:#0f172a;
+  --muted:#64748b;
+  --primary:#2563eb;
+}
+
+body{
+  margin:0;
+  font-family:system-ui;
+  background:var(--bg);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  height:100vh;
+}
+
+.card{
+  background:var(--card);
+  padding:32px;
+  width:90%;
+  max-width:380px;
+  border-radius:16px;
+  box-shadow:0 20px 40px rgba(0,0,0,.08);
+}
+
+h1{
+  margin:0 0 8px;
+  font-size:20px;
+}
+
+p{
+  margin:0 0 20px;
+  color:var(--muted);
+  font-size:14px;
+}
+
+input,button{
+  width:100%;
+  padding:12px;
+  margin-top:12px;
+  border-radius:8px;
+  font-size:14px;
+}
+
+input{
+  border:1px solid #e5e7eb;
+}
+
+button{
+  border:none;
+  background:var(--primary);
+  color:white;
+  cursor:pointer;
+}
+
+small{
+  display:block;
+  margin-top:12px;
+  color:var(--muted);
+}
+</style>
+</head>
+
+<body>
+<div class="card">
+  <h1>Personal Planner</h1>
+  <p>Sign in to continue</p>
+
+  <input id="user" placeholder="Username">
+  <input id="pass" type="password" placeholder="Password">
+
+  <button onclick="login()">Sign In / Sign Up</button>
+  <small id="msg"></small>
+</div>
+
+<script>
+function login(){
+  localStorage.setItem("user",user.value);
+  localStorage.setItem("pass",pass.value);
+  location.href="dashboard.html";
+}
+</script>
+</body>
+</html>

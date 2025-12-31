@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weekly & Monthly Timetable</title>
+
+<!-- jsPDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+:root{
+  --bg:#f8fafc;
+  --card:#ffffff;
+  --text:#0f172a;
+  --primary:#2563eb;
+  --border:#e5e7eb;
+}
+body{
+  margin:0;
+  font-family:system-ui;
+  background:var(--bg);
+  color:var(--text);
+}
+header{
+  padding:16px;
+  background:var(--card);
+  border-bottom:1px solid var(--border);
+  font-weight:700;
+}
+main{
+  max-width:1200px;
+  margin:auto;
+  padding:20px;
+}
+.card{
+  background:var(--card);
+  border-radius:16px;
+  padding:20px;
+  margin-bottom:24px;
+  box-shadow:0 10px 25px rgba(0,0,0,.06);
+}
+.row{
+  display:flex;
+  gap:8px;
+  margin-bottom:6px;
+}
+input,select{
+  padding:8px;
+  border-radius:8px;
+  border:1px solid var(--border);
+}
+.time{flex:1;}
+.task{flex:2;}
+button{
+  background:var(--primary);
+  color:white;
+  border:none;
+  padding:8px 14px;
+  border-radius:8px;
+  cursor:pointer;
+  margin-top:10px;
+}
+.add-btn{background:#0ea5e9;}
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+th,td{
+  border:1px solid var(--border);
+  padding:8px;
+}
+th{background:#f1f5f9;}
+@media(max-width:700px){
+  .row{flex-direction:column;}
+}
+</style>
+</head>
+<body>
+
+<header>Schedule Planner</header>
+<main id="app"></main>
+
+<script>
+const days=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const months=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const app=document.getElementById("app");
+
+let currentMonth=0;
+let currentWeek=1;
+
+/* -------- CONTROLS -------- */
+const controls=document.createElement("div");
+controls.className="card";
+controls.innerHTML=`
+<h3>Month & Week Selector</h3>
+<select id="monthSelect"></select>
+<select id="weekSelect">
+  <option value="1">Week 1</option>
+  <option value="2">Week 2</option>
+  <option value="3">Week 3</option>
+  <option value="4">Week 4</option>
+</select>
+`;
+app.appendChild(controls);
+
+months.forEach((m,i)=>{
+  monthSelect.innerHTML+=`<option value="${i}">${m}</option>`;
+});
+
+/* -------- WEEKLY OVERVIEW -------- */
+const overview=document.createElement("div");
+overview.className="card";
+overview.innerHTML=`
+<h3>Weekly Overview</h3>
+<button onclick="exportPDF()">Export as PDF</button>
+<table>
+<thead><tr><th>Day</th><th>Time</th><th>Activity</th></tr></thead>
+<tbody id="overviewBody"></tbody>
+</table>
+`;
+app.appendChild(overview);
+
+/* -------- ROW -------- */
+function createRow(data={}){
+  const r=document.createElement("div");
+  r.className="row";
+  r.innerHTML=`
+    <input type="time" class="time" value="${data.from||""}">
+    <input type="time" class="time" value="${data.to||""}">
+    <input class="task" placeholder="Activity" value="${data.task||""}">
+  `;
+  return r;
+}
+
+/* -------- DAILY EDITOR -------- */
+days.forEach((day,d)=>{
+  const card=document.createElement("div");
+  card.className="card";
+  card.innerHTML=`<h3>${day}</h3>`;
+  const list=document.createElement("div");
+  list.id=`day${d}`;
+
+  const add=document.createElement("button");
+  add.textContent="Add Schedule";
+  add.className="add-btn";
+  add.onclick=()=>list.appendChild(createRow());
+
+  card.append(list,add);
+  app.appendChild(card);
+});
+
+/* -------- STORAGE KEY -------- */
+function key(d,i,field){
+  return `m${currentMonth}_w${currentWeek}_d${d}_${field}${i}`;
+}
+
+/* -------- LOAD -------- */
+function loadWeek(){
+  days.forEach((_,d)=>{
+    const list=document.getElementById(`day${d}`);
+    list.innerHTML="";
+    const count=Number(localStorage.getItem(key(d,"","count")))||1;
+    for(let i=0;i<count;i++){
+      list.appendChild(createRow({
+        from:localStorage.getItem(key(d,i,"from")),
+        to:localStorage.getItem(key(d,i,"to")),
+        task:localStorage.getItem(key(d,i,"task"))
+      }));
+    }
+  });
+  updateOverview();
+  updateMonth();
+}
+
+/* -------- SAVE -------- */
+function saveAll(){
+  days.forEach((_,d)=>{
+    const rows=document.getElementById(`day${d}`).children;
+    localStorage.setItem(key(d,"","count"),rows.length);
+    [...rows].forEach((r,i)=>{
+      const inp=r.querySelectorAll("input");
+      localStorage.setItem(key(d,i,"from"),inp[0].value);
+      localStorage.setItem(key(d,i,"to"),inp[1].value);
+      localStorage.setItem(key(d,i,"task"),inp[2].value);
+    });
+  });
+  updateOverview();
+  updateMonth();
+}
+
+/* -------- OVERVIEW -------- */
+function updateOverview(){
+  overviewBody.innerHTML="";
+  days.forEach((day,d)=>{
+    [...document.getElementById(`day${d}`).children].forEach(r=>{
+      const i=r.querySelectorAll("input");
+      if(i[2].value){
+        overviewBody.innerHTML+=`
+        <tr>
+          <td>${day}</td>
+          <td>${i[0].value}-${i[1].value}</td>
+          <td>${i[2].value}</td>
+        </tr>`;
+      }
+    });
+  });
+}
+
+/* -------- MONTH VIEW (4 WEEKS) -------- */
+function updateMonth(){
+  let html="";
+  for(let w=1;w<=4;w++){
+    html+=`<h4>Week ${w}</h4>`;
+    days.forEach((day,d)=>{
+      const count=Number(localStorage.getItem(`m${currentMonth}_w${w}_d${d}_count`))||0;
+      for(let i=0;i<count;i++){
+        const task=localStorage.getItem(`m${currentMonth}_w${w}_d${d}_task${i}`);
+        if(task){
+          html+=`<p>${day}: ${task}</p>`;
+        }
+      }
+    });
+  }
+  monthOutput.innerHTML=html;
+}
+
+/* -------- PDF -------- */
+function exportPDF(){
+  const {jsPDF}=window.jspdf;
+  const pdf=new jsPDF();
+  pdf.text(`${months[currentMonth]} - Week ${currentWeek}`,10,10);
+  let y=20;
+  [...overviewBody.children].forEach(r=>{
+    pdf.text(`${r.innerText}`,10,y);
+    y+=8;
+  });
+  pdf.save("Timetable.pdf");
+}
+
+/* -------- EVENTS -------- */
+monthSelect.onchange=()=>{
+  currentMonth=monthSelect.value;
+  loadWeek();
+};
+weekSelect.onchange=()=>{
+  currentWeek=weekSelect.value;
+  loadWeek();
+};
+
+document.addEventListener("input",saveAll);
+
+/* INIT */
+loadWeek();
+</script>
+
+
+</body>
+</html>

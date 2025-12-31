@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard | Planner</title>
+
+<style>
+:root{
+  --bg:#f8fafc;
+  --card:#ffffff;
+  --text:#0f172a;
+  --muted:#64748b;
+  --primary:#2563eb;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:system-ui, -apple-system, sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+
+/* Header */
+header{
+  background:var(--card);
+  padding:16px 20px;
+  border-bottom:1px solid #e5e7eb;
+}
+
+header h1{
+  font-size:18px;
+  margin:0;
+}
+
+/* Layout */
+main{
+  padding:24px;
+  max-width:1000px;
+  margin:auto;
+}
+
+/* Grid */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px;
+}
+
+/* Cards */
+.card{
+  background:var(--card);
+  border-radius:14px;
+  padding:20px;
+  box-shadow:0 8px 20px rgba(0,0,0,.04);
+  text-decoration:none;
+  color:inherit;
+  transition:.2s ease;
+}
+
+.card:hover{
+  transform:translateY(-4px);
+}
+
+.card h3{
+  margin:0 0 6px;
+  font-size:16px;
+}
+
+.card p{
+  margin:0;
+  color:var(--muted);
+  font-size:14px;
+}
+
+/* Mobile */
+@media(max-width:600px){
+  header h1{font-size:16px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Personal Planner</h1>
+</header>
+
+<main>
+  <div class="grid">
+    <a class="card" href="schedule.html">
+      <h3>Schedule</h3>
+      <p>Plan your daily & weekly time</p>
+    </a>
+
+
+    <a class="card" href="finance-dashboard.html">
+      <h3>Budget & Savings</h3>
+      <p>Monitor how much you save</p>
+    </a>
+
+    <a class="card" href="goals.html">
+      <h3>Goals</h3>
+      <p>Monthly & yearly goals</p>
+    </a>
+  </div>
+</main>
+
+<script>
+// future dashboard logic goes here
+</script>
+
+</body>
+</html>

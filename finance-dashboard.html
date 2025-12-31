@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Financial Dashboard</title>
+
+<style>
+:root{
+  --bg:#f8fafc;
+  --card:#ffffff;
+  --text:#0f172a;
+  --primary:#2563eb;
+  --muted:#64748b;
+}
+body{
+  margin:0;
+  font-family:system-ui;
+  background:var(--bg);
+  color:var(--text);
+}
+header{
+  background:var(--card);
+  padding:16px;
+  font-weight:700;
+  font-size:18px;
+  border-bottom:1px solid #e5e7eb;
+}
+main{
+  max-width:1000px;
+  margin:auto;
+  padding:20px;
+}
+.card{
+  background:var(--card);
+  border-radius:16px;
+  padding:20px;
+  margin-bottom:24px;
+  box-shadow:0 10px 25px rgba(0,0,0,.06);
+}
+.month-title{
+  font-weight:700;
+  margin-bottom:12px;
+}
+.row{
+  display:flex;
+  gap:8px;
+  margin-bottom:6px;
+}
+input{
+  padding:8px;
+  border-radius:8px;
+  border:1px solid #e5e7eb;
+  width:100%;
+}
+.item{flex:2;}
+.money{flex:1;}
+button{
+  background:var(--primary);
+  color:#fff;
+  border:none;
+  padding:10px 14px;
+  border-radius:8px;
+  cursor:pointer;
+  margin-top:10px;
+}
+.add-btn{
+  background:#0ea5e9;
+  margin-top:8px;
+}
+.summary{
+  margin-top:12px;
+  padding-top:12px;
+  border-top:1px dashed #e5e7eb;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+.summary div{
+  background:#f1f5f9;
+  padding:10px;
+  border-radius:10px;
+  text-align:center;
+  font-size:14px;
+}
+@media(max-width:600px){
+  .row{flex-direction:column;}
+  .summary{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<header>Financial Dashboard</header>
+<main id="app"></main>
+
+<script>
+const months=[
+  "January","February","March","April","May","June",
+  "July","August","September","October","November","December"
+];
+
+const app=document.getElementById("app");
+
+function createItem(monthIndex,itemIndex,data={}){
+  const row=document.createElement("div");
+  row.className="row";
+
+  row.innerHTML=`
+    <input class="item" placeholder="Item (e.g Rent, Food)"
+      value="${data.item||""}">
+    <input class="money" type="number" placeholder="Budget ₦"
+      value="${data.budget||""}">
+    <input class="money" type="number" placeholder="Savings ₦"
+      value="${data.save||""}">
+  `;
+  row.dataset.month=monthIndex;
+  return row;
+}
+
+months.forEach((month,mIdx)=>{
+  const card=document.createElement("div");
+  card.className="card";
+
+  const count=Number(localStorage.getItem(`m${mIdx}_count`))||1;
+
+  card.innerHTML=`<div class="month-title">${month}</div>`;
+  const list=document.createElement("div");
+  list.id=`list${mIdx}`;
+
+  for(let i=0;i<count;i++){
+    list.appendChild(createItem(mIdx,i,{
+      item:localStorage.getItem(`m${mIdx}_item${i}`),
+      budget:localStorage.getItem(`m${mIdx}_budget${i}`),
+      save:localStorage.getItem(`m${mIdx}_save${i}`)
+    }));
+  }
+
+  const addBtn=document.createElement("button");
+  addBtn.className="add-btn";
+  addBtn.textContent="Add Item";
+  addBtn.onclick=()=>{
+    list.appendChild(createItem(mIdx,list.children.length));
+  };
+
+  const summary=document.createElement("div");
+  summary.className="summary";
+  summary.innerHTML=`
+    <div>Total Budget<br><b id="tb${mIdx}">₦0</b></div>
+    <div>Total Savings<br><b id="ts${mIdx}">₦0</b></div>
+    <div>Remaining<br><b id="tr${mIdx}">₦0</b></div>
+  `;
+
+  card.append(list,addBtn,summary);
+  app.appendChild(card);
+});
+
+function calculate(){
+  months.forEach((_,mIdx)=>{
+    const list=document.getElementById(`list${mIdx}`);
+    let budget=0,save=0;
+
+    [...list.children].forEach(row=>{
+      const inputs=row.querySelectorAll("input");
+      budget+=Number(inputs[1].value)||0;
+      save+=Number(inputs[2].value)||0;
+    });
+
+    document.getElementById(`tb${mIdx}`).textContent="₦"+budget.toLocaleString();
+    document.getElementById(`ts${mIdx}`).textContent="₦"+save.toLocaleString();
+    document.getElementById(`tr${mIdx}`).textContent="₦"+(budget-save).toLocaleString();
+  });
+}
+
+function saveAll(){
+  months.forEach((_,mIdx)=>{
+    const list=document.getElementById(`list${mIdx}`);
+    localStorage.setItem(`m${mIdx}_count`,list.children.length);
+
+    [...list.children].forEach((row,i)=>{
+      const inputs=row.querySelectorAll("input");
+      localStorage.setItem(`m${mIdx}_item${i}`,inputs[0].value);
+      localStorage.setItem(`m${mIdx}_budget${i}`,inputs[1].value);
+      localStorage.setItem(`m${mIdx}_save${i}`,inputs[2].value);
+    });
+  });
+}
+
+document.addEventListener("input",()=>{
+  calculate();
+  saveAll();
+});
+
+calculate();
+</script>
+
+</body>
+</html>

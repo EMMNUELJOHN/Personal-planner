@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<title>Monthly Goals</title>
+<style>
+:root{
+  --bg:#f8fafc; --card:#fff; --text:#0f172a; --primary:#2563eb;
+}
+body{
+  margin:0;
+  font-family:system-ui;
+  background:var(--bg);
+  color:var(--text);
+}
+header{
+  padding:16px; background:var(--card); border-bottom:1px solid #e5e7eb; font-weight:bold;
+}
+main{max-width:900px; margin:auto; padding:24px;}
+.card{background:var(--card); border-radius:14px; padding:20px; margin-bottom:20px; box-shadow:0 8px 20px rgba(0,0,0,.05);}
+textarea{width:100%; height:60px; border-radius:8px; border:1px solid #e5e7eb; padding:10px; margin-bottom:10px;}
+button{background:var(--primary); color:white; border:none; padding:10px 16px; border-radius:8px; cursor:pointer; margin-top:5px;}
+@media(max-width:600px){textarea{height:50px;}}
+.month-title{font-weight:700; margin-bottom:8px;}
+</style>
+</head>
+<body>
+
+<header>Monthly Goals</header>
+<main id="app"></main>
+
+<script>
+const months=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const app=document.getElementById("app");
+
+/* ---------- CREATE MONTH CARDS ---------- */
+months.forEach((m,mi)=>{
+  const card=document.createElement("div");
+  card.className="card";
+  card.innerHTML=`<div class="month-title">${m}</div>`;
+  const list=document.createElement("div");
+  list.id=`month${mi}`;
+  card.appendChild(list);
+
+  const addBtn=document.createElement("button");
+  addBtn.textContent="Add Goal";
+  addBtn.onclick=()=>{
+    const ta=document.createElement("textarea");
+    ta.placeholder=`New goal for ${m}`;
+    list.appendChild(ta);
+  };
+  card.appendChild(addBtn);
+  app.appendChild(card);
+});
+
+/* ---------- LOAD GOALS ---------- */
+function loadGoals(){
+  months.forEach((m,mi)=>{
+    const list=document.getElementById(`month${mi}`);
+    list.innerHTML="";
+    const count=Number(localStorage.getItem(`month${mi}_count`))||0;
+    for(let i=0;i<count;i++){
+      const ta=document.createElement("textarea");
+      ta.value=localStorage.getItem(`month${mi}_${i}`) || "";
+      ta.placeholder=`Goal for ${m}`;
+      list.appendChild(ta);
+    }
+  });
+}
+
+/* ---------- SAVE GOALS ---------- */
+function saveMonthly(){
+  months.forEach((m,mi)=>{
+    const list=document.getElementById(`month${mi}`);
+    const rows=list.querySelectorAll("textarea");
+    localStorage.setItem(`month${mi}_count`,rows.length);
+    rows.forEach((ta,i)=>{
+      localStorage.setItem(`month${mi}_${i}`,ta.value);
+    });
+  });
+  alert("Monthly goals saved!");
+}
+
+/* ---------- INIT ---------- */
+loadGoals();
+</script>
+
+<button onclick="saveMonthly()">Save All Monthly Goals</button>
+
+</body>
+</html>
